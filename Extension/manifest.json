@@ -1,0 +1,58 @@
+{
+  "manifest_version": 3,
+  "name": "OptimaAI Creator Assistant",
+  "version": "1.0.0",
+  "description": "Sync your OnlyFans data with OptimaAI Creator platform",
+  "permissions": [
+    "storage",
+    "tabs",
+    "alarms",
+    "cookies",
+    "scripting",
+    "downloads"
+  ],
+  "host_permissions": [
+    "https://onlyfans.com/*",
+    "https://*.onlyfans.com/*",
+    "http://localhost:*/*",
+    "http://127.0.0.1:*/*",
+    "http://*/api/extension/*",
+    "https://*/api/extension/*"
+  ],
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://onlyfans.com/*"],
+      "js": [
+        "content/page-urls.js",
+        "content/scrapers/EarningsScraper.js",
+        "content/scrapers/MessageScraper.js",
+        "content/scrapers/FanScraper.js",
+        "content/scrapers/AnalyticsScraper.js",
+        "content/injector.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup/popup.html",
+    "default_icon": {
+      "16": "assets/icons/icon16.png",
+      "48": "assets/icons/icon48.png",
+      "128": "assets/icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "assets/icons/icon16.png",
+    "48": "assets/icons/icon48.png",
+    "128": "assets/icons/icon128.png"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["assets/icons/*.png"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

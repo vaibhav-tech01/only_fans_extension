@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                Int        @id @default(autoincrement())
+  email             String?    @unique @db.VarChar(255)
+  createdAt         DateTime?  @default(now()) @map("created_at")
+  updatedAt         DateTime?  @default(now()) @map("updated_at")
+
+  extensionApiKey   String?    @unique @map("extension_api_key") @db.VarChar(255)
+  lastFanSync       DateTime?  @map("last_fan_sync")
+  lastMessageSync   DateTime?  @map("last_message_sync")
+  lastEarningsSync  DateTime?  @map("last_earnings_sync")
+  lastAnalyticsSync DateTime?  @map("last_analytics_sync")
+  extensionInstalled Boolean   @default(false) @map("extension_installed")
+  extensionVersion  String?    @map("extension_version") @db.VarChar(20)
+
+  fans      Fan[]
+  messages  Message[]
+  earnings  Earning[]
+  analytics Analytics[]
+
+  @@map("users")
+}
+
+model Fan {
+  id               Int       @id @default(autoincrement())
+  userId           Int       @map("user_id")
+  ofId             String    @map("of_id") @db.VarChar(100)
+  username         String    @db.VarChar(255)
+  displayName      String?   @map("display_name") @db.VarChar(255)
+  avatarUrl        String?   @map("avatar_url") @db.Text
+  subscribedAt     DateTime? @map("subscribed_at")
+  subscriptionPrice Decimal?  @map("subscription_price") @db.Decimal(10, 2)
+  isActive         Boolean?  @default(true) @map("is_active")
+  totalSpent       Decimal?  @default(0) @map("total_spent") @db.Decimal(10, 2)
+  messagesCount    Int?      @default(0) @map("messages_count")
+  lastMessageAt    DateTime? @map("last_message_at")
+  createdAt        DateTime? @default(now()) @map("created_at")
+  updatedAt        DateTime? @default(now()) @map("updated_at")
+
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages Message[]
+
+  @@unique([userId, ofId])
+  @@index([userId])
+  @@index([ofId])
+  @@index([isActive])
+  @@map("fans")
+}
+
+model Message {
+  id            Int       @id @default(autoincrement())
+  userId        Int       @map("user_id")
+  fanId         Int?      @map("fan_id")
+  ofMessageId   String    @map("of_message_id") @db.VarChar(100)
+  fanOfId       String    @map("fan_of_id") @db.VarChar(100)
+  content       String?   @db.Text
+  mediaUrls     String[]  @map("media_urls") @db.Text
+  price         Decimal?  @default(0) @db.Decimal(10, 2)
+  sentAt        DateTime? @map("sent_at")
+  isFromCreator Boolean?  @default(false) @map("is_from_creator")
+  createdAt     DateTime? @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fan  Fan? @relation(fields: [fanId], references: [id], onDelete: SetNull)
+
+  @@unique([userId, ofMessageId])
+  @@index([userId])
+  @@index([fanId])
+  @@map("messages")
+}
+
+model Earning {
+  id            Int      @id @default(autoincrement())
+  userId        Int      @map("user_id")
+  period        String   @db.VarChar(20)
+  total         Decimal? @default(0) @db.Decimal(10, 2)
+  subscriptions Decimal? @default(0) @db.Decimal(10, 2)
+  messages      Decimal? @default(0) @db.Decimal(10, 2)
+  tips          Decimal? @default(0) @db.Decimal(10, 2)
+  posts         Decimal? @default(0) @db.Decimal(10, 2)
+  referrals     Decimal? @default(0) @db.Decimal(10, 2)
+  streams       Decimal? @default(0) @db.Decimal(10, 2)
+  createdAt     DateTime? @default(now()) @map("created_at")
+  updatedAt     DateTime? @default(now()) @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, period])
+  @@index([userId])
+  @@map("earnings")
+}
+
+model Analytics {
+  id            Int      @id @default(autoincrement())
+  userId        Int      @map("user_id")
+  date          DateTime @db.Date
+  totalFans     Int?     @default(0) @map("total_fans")
+  activeFans    Int?     @default(0) @map("active_fans")
+  newFansToday  Int?     @default(0) @map("new_fans_today")
+  newFansWeek   Int?     @default(0) @map("new_fans_week")
+  newFansMonth  Int?     @default(0) @map("new_fans_month")
+  profileViews  Int?     @default(0) @map("profile_views")
+  likesReceived Int?     @default(0) @map("likes_received")
+  messagesReceived Int?  @default(0) @map("messages_received")
+  messagesSent  Int?     @default(0) @map("messages_sent")
+  postsCount    Int?     @default(0) @map("posts_count")
+  createdAt     DateTime? @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@index([userId])
+  @@map("analytics")
+}
+
+

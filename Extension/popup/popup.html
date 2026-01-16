@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OptimaAI Creator Assistant</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <div class="header">
+      <img src="../assets/icons/icon48.png" alt="OptimaAI" class="logo">
+      <div class="header-text">
+        <h1>OptimaAI</h1>
+        <p>Creator Assistant</p>
+      </div>
+    </div>
+
+    <!-- Status Card -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Connection Status</span>
+      </div>
+      <div class="card-body">
+        <div class="status-item">
+          <span class="status-label">Status</span>
+          <span id="status" class="status-value">Checking...</span>
+        </div>
+        <div class="status-item" id="username-item" style="display: none;">
+          <span class="status-label">Username</span>
+          <span id="user-id" class="status-value">—</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">Backend</span>
+          <span id="backend-status" class="status-value">Not configured</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">Last Sync</span>
+          <span id="last-sync" class="status-value">Never</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Backend Config Card -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Backend API</span>
+      </div>
+      <div class="card-body">
+        <div class="setting-item">
+          <label class="setting-label" for="backend-url">API Base URL</label>
+          <input id="backend-url" class="setting-input" type="text" placeholder="http://localhost:3000">
+        </div>
+        <div class="setting-item">
+          <label class="setting-label" for="backend-user-id">Backend User ID</label>
+          <input id="backend-user-id" class="setting-input" type="text" placeholder="e.g. 1">
+        </div>
+        <div class="setting-item">
+          <label class="setting-label" for="backend-api-key">Backend API Key</label>
+          <input id="backend-api-key" class="setting-input" type="password" placeholder="Paste API key">
+        </div>
+        <button id="backend-connect" class="btn btn-secondary btn-small">Save & Connect</button>
+        <button id="backend-ping" class="btn btn-secondary btn-small">Ping Backend</button>
+        <button id="backend-logout" class="btn btn-secondary btn-small">Logout Backend</button>
+      </div>
+    </div>
+
+    <!-- Actions Card -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Actions</span>
+      </div>
+      <div class="card-body">
+        <button id="sync-now" class="btn btn-primary">
+          <span>Fetch Data</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../utils/AuthManager.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
